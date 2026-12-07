@@ -1,4 +1,4 @@
-/* Ray Hsieh portfolio, v4: language, menu, player, work filter, process steps, contact form, entrances. */
+/* Ray Hsieh portfolio, v4: language, menu, player, work filter, process steps, contact form, looping clips. */
 (function () {
   'use strict';
 
@@ -233,6 +233,12 @@
     form.setAttribute('data-mode', cfg ? 'google' : 'mail');
     var errEl = form.querySelector('[data-error]');
     var sentEl = form.querySelector('[data-sent]');
+    var statusEl = form.querySelector('[data-status]'); // read out by screen readers: sending, or opening the email app
+    var say = function (t) {
+      if (!statusEl) return;
+      statusEl.textContent = '';
+      setTimeout(function () { statusEl.textContent = t; }, 50); // emptied first, so the same words are read again on a second try
+    };
 
     // a tag on the home page arrives as ?type=brand and is already ticked
     try {
@@ -263,7 +269,9 @@
 
     var MSG = {
       zh: '請填好稱呼、Email 和想做什麼。', en: 'Please add your name, your email and what you have in mind.',
-      failed: { zh: '沒有送出成功，請改用 Email 聯絡我。', en: 'That didn’t go through. Please email me instead.' }
+      failed: { zh: '沒有送出成功，請改用 Email 聯絡我。', en: 'That didn’t go through. Please email me instead.' },
+      sending: { zh: '正在送出', en: 'Sending' },
+      opening: { zh: '正在打開你的郵件軟體，內容已經填好', en: 'Opening your email app with everything filled in' }
     };
 
     var asMail = function (x) {
@@ -279,6 +287,7 @@
         x.need
       ];
       var subject = (en ? 'Project enquiry from ' : '專案詢問：') + x.name;
+      say(MSG.opening[lang()]);
       location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     };
 
@@ -312,13 +321,15 @@
         done = true;
         form.querySelectorAll('.field, .send').forEach(function (el) { el.hidden = true; });
         sentEl.hidden = false;
-        sentEl.focus();
+        if (statusEl) statusEl.textContent = '';
+        sentEl.focus(); // the thank-you is read from here
       });
       setTimeout(function () {
         if (done) return;
         errEl.textContent = MSG.failed[lang()];
         errEl.hidden = false;
       }, 12000);
+      say(MSG.sending[lang()]);
       post.submit();
     };
 
@@ -352,41 +363,37 @@
     });
   }
 
-  /* ---------- entrances: what enters the screen later rises into place (the move is .rise in site.css).
-     Below the first screen it waits hidden (.pre-rise), so it never shows, vanishes and rises again.
-     Without script, with reduced motion, or inside a closed fold nothing is hidden. ---------- */
-  var DELAYS = [0, 50, 90, 120, 140]; // ms by place in the section: quick at first, then closer together
-  function rise(el) {
-    el.classList.remove('pre-rise');
-    if (reduce.matches) return;
-    el.style.setProperty('--delay', DELAYS[+el.getAttribute('data-order') || 0] + 'ms');
-    el.classList.add('rise');
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        rise(en.target);
-      });
-    });
-    var fold = window.innerHeight;
-    document.querySelectorAll('[data-reveal]').forEach(function (el) {
-      var section = el.closest('section') || el.parentElement;
-      var group = Array.prototype.slice.call(section.querySelectorAll('[data-reveal]'));
-      el.setAttribute('data-order', Math.min(Math.max(group.indexOf(el), 0), 4));
-      if (el.getBoundingClientRect().top >= fold) {
-        if (!reduce.matches) el.classList.add('pre-rise');
-        io.observe(el);
+  /* ---------- the opening clip's pause button: its icon and name follow the clip, whatever started or stopped it ---------- */
+  function wantsPlay(v) { return !v.hasAttribute('data-paused') && (!reduce.matches || v.hasAttribute('data-play')); }
+  document.querySelectorAll('[data-reel-toggle]').forEach(function (b) {
+    var v = document.getElementById(b.getAttribute('aria-controls'));
+    if (!v) return;
+    var show = function () { b.setAttribute('data-state', v.paused ? 'paused' : 'playing'); };
+    v.addEventListener('play', show);
+    v.addEventListener('pause', show);
+    show();
+    b.addEventListener('click', function () {
+      if (v.paused) {
+        v.removeAttribute('data-paused');
+        v.setAttribute('data-play', '');
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      } else {
+        v.setAttribute('data-paused', '');
+        v.removeAttribute('data-play');
+        v.pause();
       }
     });
+  });
 
-    // looping pictures play only while they are on screen; one marked data-once plays through once and keeps its last frame
+  /* ---------- looping clips ---------- */
+  if ('IntersectionObserver' in window) {
+    // looping pictures play only while they are on screen; one marked data-once plays through once and keeps its last frame.
+    // One the visitor paused stays paused; one they started plays even with reduced motion on
     var loops = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var v = en.target;
         if (v.ended && v.hasAttribute('data-once')) return;
-        if (en.isIntersecting && !reduce.matches) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+        if (en.isIntersecting && wantsPlay(v)) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
       });
     });
     document.querySelectorAll('video[data-autoplay]').forEach(function (v) { loops.observe(v); });
@@ -421,7 +428,7 @@
   });
 
   if (reduce.addEventListener) reduce.addEventListener('change', function () {
-    document.querySelectorAll('video[data-autoplay]').forEach(function (v) { if (reduce.matches) v.pause(); });
+    document.querySelectorAll('video[data-autoplay]').forEach(function (v) { if (!wantsPlay(v)) v.pause(); });
   });
 
   setLang(lang(), false);
