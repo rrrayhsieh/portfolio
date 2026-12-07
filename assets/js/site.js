@@ -101,6 +101,7 @@
   var subEl = dlg && dlg.querySelector('[data-sub]');
   var outEl = dlg && dlg.querySelector('[data-out]');
   var lastFocus = null;
+  var clearTimer = null; // the stage is emptied only after the closing fade (150ms in site.css)
 
   function outLabel(w) {
     if (w.k === 'yt') return lang() === 'en' ? 'Watch on YouTube' : '在 YouTube 看完整版';
@@ -114,6 +115,7 @@
     var w = works[slug];
     if (!w || !dlg || typeof dlg.showModal !== 'function') return false;
     lastFocus = document.activeElement;
+    clearTimeout(clearTimer); // reopened during the closing fade: keep what we are about to show
     stage.innerHTML = '';
     dlg.setAttribute('data-f', w.f);
     dlg.setAttribute('data-k', w.k);
@@ -122,7 +124,7 @@
     if (w.k === 'yt') {
       var f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(w.id) +
-        '?autoplay=1&rel=0&playsinline=1' + (s ? '&start=' + s : '');
+        '?autoplay=1&rel=0&playsinline=1&enablejsapi=1' + (s ? '&start=' + s : ''); // enablejsapi: closing can pause it at once
       // YouTube's own embed permissions, plus compute-pressure, which its player asks for
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen; compute-pressure';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -170,7 +172,13 @@
 
   if (dlg) {
     dlg.addEventListener('close', function () {
-      stage.innerHTML = '';
+      // the sound stops now; the picture stays while the player fades out, then goes
+      stage.querySelectorAll('video').forEach(function (v) { v.pause(); });
+      stage.querySelectorAll('iframe').forEach(function (f) {
+        try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), 'https://www.youtube-nocookie.com'); } catch (e) {}
+      });
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(function () { if (!dlg.open) stage.innerHTML = ''; }, 200);
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
@@ -344,10 +352,14 @@
     });
   }
 
-  /* ---------- entrances: nothing is ever hidden; what enters the screen later rises into place (the move is .rise in site.css) ---------- */
+  /* ---------- entrances: what enters the screen later rises into place (the move is .rise in site.css).
+     Below the first screen it waits hidden (.pre-rise), so it never shows, vanishes and rises again.
+     Without script, with reduced motion, or inside a closed fold nothing is hidden. ---------- */
+  var DELAYS = [0, 50, 90, 120, 140]; // ms by place in the section: quick at first, then closer together
   function rise(el) {
+    el.classList.remove('pre-rise');
     if (reduce.matches) return;
-    el.style.setProperty('--order', el.getAttribute('data-order') || 0);
+    el.style.setProperty('--delay', DELAYS[+el.getAttribute('data-order') || 0] + 'ms');
     el.classList.add('rise');
   }
   if ('IntersectionObserver' in window) {
@@ -363,7 +375,10 @@
       var section = el.closest('section') || el.parentElement;
       var group = Array.prototype.slice.call(section.querySelectorAll('[data-reveal]'));
       el.setAttribute('data-order', Math.min(Math.max(group.indexOf(el), 0), 4));
-      if (el.getBoundingClientRect().top >= fold) io.observe(el);
+      if (el.getBoundingClientRect().top >= fold) {
+        if (!reduce.matches) el.classList.add('pre-rise');
+        io.observe(el);
+      }
     });
 
     // looping pictures play only while they are on screen; one marked data-once plays through once and keeps its last frame
