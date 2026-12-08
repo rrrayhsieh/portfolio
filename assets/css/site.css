@@ -57,6 +57,7 @@ button { font: inherit; color: inherit; }
 a, button, label, summary { touch-action: manipulation; } /* no wait for a double-tap zoom */
 button, .btn, .chips label, summary { -webkit-user-select: none; user-select: none; } /* a long press on a control does not select its label; text stays selectable */
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
+html:lang(zh-Hant) { line-break: strict; }   /* Chinese: no closing punctuation or small marks at the start of a line (unslop cjk.md) */
 h1, h2, h3 { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; }
@@ -123,6 +124,8 @@ html.menu-open .menu-btn .m2 { transform: translateY(-4px) rotate(-45deg); }
 .h1 { font-size: var(--t-h1); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; }
 .h2 { font-size: var(--t-h2); font-weight: 500; line-height: 1.18; letter-spacing: -0.01em; }
 .h3 { font-size: var(--t-h3); font-weight: 500; line-height: 1.3; }
+/* Chinese headings at 600: CJK strokes are dense, so 500 barely separates from the 400 body text (unslop cjk.md, 2026-12-08). English headings stay at 500. */
+html:lang(zh-Hant) :is(.h1, .h2, .h3, .picks h3, .other h3, .player-meta h2) { font-weight: 600; }
 html[data-lang="zh"] .h1, html[data-lang="zh"] .h2 { letter-spacing: 0; }
 .lead { font-size: var(--t-lead); color: var(--muted); }
 .lead strong { color: var(--ink); font-weight: 500; } /* the one line a recruiter must not miss */

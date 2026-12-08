@@ -271,7 +271,7 @@
       zh: '請填好稱呼、Email 和想做什麼。', en: 'Please add your name, your email and what you have in mind.',
       failed: { zh: '沒有送出成功，請改用 Email 聯絡我。', en: 'That didn’t go through. Please email me instead.' },
       sending: { zh: '正在送出', en: 'Sending' },
-      opening: { zh: '正在打開你的郵件軟體，內容已經填好', en: 'Opening your email app with everything filled in' }
+      opening: { zh: '正在打開你的郵件軟體，內容已經填好。', en: 'Opening your email app with everything filled in' }
     };
 
     var asMail = function (x) {
