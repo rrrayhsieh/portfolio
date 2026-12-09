@@ -1,4 +1,5 @@
-/* Ray Hsieh portfolio, v4: language, menu, player, work filter, process steps, contact form, looping clips. */
+/* Ray Hsieh portfolio, second design (site2): language, menu, player, work filter, format frames, contact form.
+   Ported from site/assets/js/site.js; the process steps, the opening clip and the looping clips are gone, the format frames are new. */
 (function () {
   'use strict';
 
@@ -75,17 +76,31 @@
 
   /* ---------- the menu on a phone ---------- */
   var menuBtn = document.querySelector('[data-menu]');
+  var header = document.querySelector('.nav');
+  // while the menu is open the page behind it can't be reached by Tab or a screen reader (impeccable F1, 2026-12-09)
+  function behind(on) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === header || el.tagName === 'SCRIPT' || el.tagName === 'DIALOG') return;
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
   function closeMenu() {
     if (!d.classList.contains('menu-open')) return;
     d.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
+    behind(false);
   }
   if (menuBtn) {
     menuBtn.addEventListener('click', function () {
       var open = !d.classList.contains('menu-open');
       d.classList.toggle('menu-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
+      behind(open);
     });
+    // widened past the phone layout with the menu open: the menu is gone, so the page comes back
+    var wide = window.matchMedia('(min-width: 760px)');
+    var onWide = function () { if (wide.matches) closeMenu(); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && d.classList.contains('menu-open')) { closeMenu(); menuBtn.focus(); }
     });
@@ -160,7 +175,7 @@
     var en = lang() === 'en';
     var label = a.getAttribute(en ? 'data-label-en' : 'data-label-zh');
     var sub = [label ? pick(w.t) : '', pick(w.c), pick(w.r)];
-    if (w.k === 'local') sub.push(w.full ? (en ? 'Full film' : '完整影片') : (en ? '8-second excerpt' : '8 秒片段'));
+    if (w.k === 'local') sub.push(w.note ? pick(w.note) : w.full ? (en ? 'Full film' : '完整影片') : (en ? '8-second excerpt' : '8 秒片段')); // note: a clip of another length
     titleEl.textContent = label || pick(w.t);
     // each part keeps to one line; the line breaks between parts
     subEl.innerHTML = sub.filter(Boolean).map(function (x) {
@@ -194,37 +209,62 @@
   /* ---------- work: three kinds, one list ---------- */
   var filterBtns = document.querySelectorAll('[data-filter]');
   var moreFold = document.querySelector('[data-more]'); // the folded rest of the work
-  function applyFilter(f) {
+  var NAMES = { all: ['全部', 'all'], brand: ['品牌影片', 'brand films'], course: ['線上課程', 'courses'], shorts: ['短影音', 'shorts'] };
+  var filterStatus = document.querySelector('[data-filter-status]');
+  var bar = document.querySelector('.list-bar');
+  function applyFilter(f, byUser) {
+    var shown = 0;
     filterBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === f)); });
     document.querySelectorAll('[data-cat]').forEach(function (el) {
       el.hidden = f !== 'all' && el.getAttribute('data-cat') !== f;
+      if (!el.hidden) shown++;
     });
     // one kind alone is a short list, so show all of that kind, folded or not
     if (moreFold && f !== 'all') moreFold.open = true;
+    if (!byUser) return;
+    // the choice lives in the address, so Back from a film returns to the same list (and the link can be shared)
+    try { history.replaceState(null, '', location.pathname + location.search + (f === 'all' ? '' : '#' + f)); } catch (e) {}
+    if (filterStatus) filterStatus.textContent = lang() === 'en' ? 'Showing ' + shown + ' ' + NAMES[f][1] : '顯示 ' + shown + ' 件' + (f === 'all' ? '' : '：' + NAMES[f][0]);
+    // chosen from the bar while it holds under the nav: bring the top of the new list up under it
+    if (bar && bar.classList.contains('stuck') && getComputedStyle(bar).position === 'sticky') {
+      var top = bar.parentElement.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(bar).top || 0);
+      window.scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
   }
   if (filterBtns.length) {
-    filterBtns.forEach(function (b) { b.addEventListener('click', function () { applyFilter(b.getAttribute('data-filter')); }); });
+    filterBtns.forEach(function (b) { b.addEventListener('click', function () { applyFilter(b.getAttribute('data-filter'), true); }); });
     var fromHash = function () {
       var h = location.hash.slice(1);
-      if (h === 'brand' || h === 'course' || h === 'shorts') applyFilter(h);
+      if (h === 'brand' || h === 'course' || h === 'shorts') applyFilter(h, false);
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
   }
-
-  /* ---------- home: the five steps, each with its own picture ---------- */
-  var stepBtns = document.querySelectorAll('[data-step]');
-  function showStep(i) {
-    stepBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-step') === i)); });
-    document.querySelectorAll('[data-step-pic]').forEach(function (p) {
-      var on = p.getAttribute('data-step-pic') === i;
-      p.classList.toggle('is-on', on);
-      var v = p.querySelector('video');
-      if (!v) return;
-      if (on && !reduce.matches) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause();
-    });
+  // the bar draws a line under itself only while it holds still
+  if (bar && 'IntersectionObserver' in window) {
+    var mark = document.createElement('div');
+    mark.setAttribute('aria-hidden', 'true');
+    bar.parentElement.insertBefore(mark, bar);
+    new IntersectionObserver(function (es) {
+      var navH = parseFloat(getComputedStyle(bar).top) || 0;
+      bar.classList.toggle('stuck', !es[0].isIntersecting && es[0].boundingClientRect.top < navH + 1);
+    }, { rootMargin: '-' + Math.round(parseFloat(getComputedStyle(bar).top) || 0) + 'px 0px 0px 0px' }).observe(mark);
   }
-  stepBtns.forEach(function (b) { b.addEventListener('click', function () { showStep(b.getAttribute('data-step')); }); });
+
+  /* ---------- home: one film, five formats; a format button sets the frame over the still ---------- */
+  document.querySelectorAll('[data-frames]').forEach(function (fig) {
+    var win = fig.querySelector('[data-window]');
+    var name = fig.querySelector('[data-window-name]');
+    var btns = fig.querySelectorAll('[data-ratio]');
+    if (!win) return;
+    function set(b) {
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      win.style.width = b.getAttribute('data-w') + '%';
+      win.style.height = b.getAttribute('data-h') + '%';
+      if (name) name.innerHTML = b.querySelector('[data-name]').innerHTML;
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b); }); });
+  });
 
   /* ---------- contact: the form fills a Google Form, or an email until one is set ---------- */
   var form = document.querySelector('[data-contact]');
@@ -256,12 +296,34 @@
         budget: checked('budget')[0] || '', when: checked('when')[0] || '' };
     };
 
+    // each required field's own message, under it, linked by aria-describedby (impeccable F3, 2026-12-09)
+    var FIELD = {
+      name: { zh: '請填你的稱呼。', en: 'Please add your name.' },
+      email: { zh: '請填 Email。', en: 'Please add your email.' },
+      emailBad: { zh: '請填完整的 Email，例如 you@company.com。', en: 'Please enter a full email, like you@company.com.' },
+      need: { zh: '請寫一下想做什麼。', en: 'Please say what you have in mind.' }
+    };
+    var fieldMsg = function (el, show) {
+      var box = document.getElementById(el.id + '-err');
+      if (!box) return;
+      if (!show) {
+        box.hidden = true;
+        box.textContent = '';
+        el.removeAttribute('aria-describedby');
+        return;
+      }
+      var key = el.name === 'email' && el.value.trim() ? 'emailBad' : el.name;
+      box.textContent = FIELD[key][lang()];
+      box.hidden = false;
+      el.setAttribute('aria-describedby', box.id);
+    };
     var problem = function () {
       var bad = null;
       ['name', 'email', 'need'].forEach(function (n) {
         var el = form.elements[n];
         var ok = el.checkValidity();
         el.setAttribute('aria-invalid', String(!ok));
+        fieldMsg(el, !ok);
         if (!ok && !bad) bad = el;
       });
       return bad;
@@ -359,76 +421,63 @@
     });
 
     form.addEventListener('input', function (e) {
-      if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) e.target.setAttribute('aria-invalid', 'false');
+      if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) {
+        e.target.setAttribute('aria-invalid', 'false');
+        fieldMsg(e.target, false);
+      }
     });
   }
 
-  /* ---------- the opening clip's pause button: its icon and name follow the clip, whatever started or stopped it ---------- */
-  function wantsPlay(v) { return !v.hasAttribute('data-paused') && (!reduce.matches || v.hasAttribute('data-play')); }
-  document.querySelectorAll('[data-reel-toggle]').forEach(function (b) {
-    var v = document.getElementById(b.getAttribute('aria-controls'));
-    if (!v) return;
-    var show = function () { b.setAttribute('data-state', v.paused ? 'paused' : 'playing'); };
-    v.addEventListener('play', show);
-    v.addEventListener('pause', show);
-    show();
-    b.addEventListener('click', function () {
-      if (v.paused) {
-        v.removeAttribute('data-paused');
-        v.setAttribute('data-play', '');
-        var p = v.play(); if (p && p.catch) p.catch(function () {});
-      } else {
-        v.setAttribute('data-paused', '');
-        v.removeAttribute('data-play');
-        v.pause();
-      }
-    });
-  });
-
-  /* ---------- looping clips ---------- */
-  if ('IntersectionObserver' in window) {
-    // looping pictures play only while they are on screen; one marked data-once plays through once and keeps its last frame.
-    // One the visitor paused stays paused; one they started plays even with reduced motion on
-    var loops = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        var v = en.target;
-        if (v.ended && v.hasAttribute('data-once')) return;
-        if (en.isIntersecting && wantsPlay(v)) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+  /* ---------- the close's mail button: copy the address, no mail app (2026-12-09) ---------- */
+  function copyText(text) {
+    function fallback() {
+      return new Promise(function (ok, no) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        if (done) ok(); else no();
       });
-    });
-    document.querySelectorAll('video[data-autoplay]').forEach(function (v) { loops.observe(v); });
+    }
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(fallback);
+    return fallback();
   }
-  // a clip wider than its frame follows the person in it: data-track lists time:centre pairs in the clip's own pixels
-  document.querySelectorAll('video[data-track]').forEach(function (v) {
-    var keys = v.getAttribute('data-track').split(',').map(function (k) { k = k.split(':'); return [parseFloat(k[0]), parseFloat(k[1])]; });
-    var sw = +v.getAttribute('width'), sh = +v.getAttribute('height');
-    function centre(t) {
-      if (t <= keys[0][0]) return keys[0][1];
-      for (var i = 1; i < keys.length; i++) {
-        if (t <= keys[i][0]) {
-          var a = keys[i - 1], b = keys[i], f = (t - a[0]) / (b[0] - a[0]);
-          f = f * f * (3 - 2 * f);
-          return a[1] + (b[1] - a[1]) * f;
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    var timer = 0;
+    var box = b.closest('section, footer') || document;
+    var status = box.querySelector('[data-copy-status]');
+    var shown = box.querySelector('.close-mail');
+    function say(zh, en) { if (status) status.textContent = lang() === 'en' ? en : zh; }
+    b.addEventListener('click', function () {
+      var text = b.getAttribute('data-copy');
+      copyText(text).then(function () {
+        if (!b.hasAttribute('data-copied')) b.style.minWidth = b.offsetWidth + 'px'; // hold the width: the buttons beside it stay put
+        b.setAttribute('data-copied', '');
+        say('已複製 Email：' + text, 'Email copied: ' + text);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          b.removeAttribute('data-copied');
+          b.style.minWidth = '';
+          if (status) status.textContent = '';
+        }, 2000);
+      }, function () {
+        // no clipboard: select the address on the page so it can be copied by hand
+        if (shown) {
+          var r = document.createRange();
+          r.selectNodeContents(shown);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(r);
         }
-      }
-      return keys[keys.length - 1][1];
-    }
-    function frame() {
-      var shown = sh * v.clientWidth / (v.clientHeight || 1);
-      if (shown >= sw) { v.style.objectPosition = ''; return; }
-      var p = Math.min(Math.max((centre(v.currentTime) - shown / 2) / (sw - shown), 0), 1);
-      v.style.objectPosition = (p * 100).toFixed(2) + '% 50%';
-    }
-    function follow() { frame(); if (!v.paused && !v.ended) requestAnimationFrame(follow); }
-    v.addEventListener('play', function () { requestAnimationFrame(follow); });
-    v.addEventListener('seeked', frame);
-    v.addEventListener('ended', frame);
-    window.addEventListener('resize', frame);
-    frame();
-  });
-
-  if (reduce.addEventListener) reduce.addEventListener('change', function () {
-    document.querySelectorAll('video[data-autoplay]').forEach(function (v) { if (!wantsPlay(v)) v.pause(); });
+        say('沒辦法自動複製，請手動複製：' + b.getAttribute('data-copy'), 'Could not copy. The address: ' + b.getAttribute('data-copy'));
+      }).then(function () { if (document.activeElement !== b) b.focus({ preventScroll: true }); });
+    });
   });
 
   setLang(lang(), false);
