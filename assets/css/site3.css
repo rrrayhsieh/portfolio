@@ -7,12 +7,12 @@
 
 @font-face {
   font-family: "Noto Sans TC"; font-style: normal; font-weight: 100 900; font-display: swap;
-  src: url("../fonts/noto-sans-tc.woff2?v=1ba7a1f1") format("woff2");
+  src: url("../fonts/noto-sans-tc.woff2?v=971acec3") format("woff2");
 }
 /* the headings' serif, cut on this site to its characters at the one weight it draws them in (2026-12-11; was Google Fonts) */
 @font-face {
   font-family: "Noto Serif TC"; font-style: normal; font-weight: 600; font-display: swap;
-  src: url("../fonts/noto-serif-tc.woff2?v=0a18dc2e") format("woff2");
+  src: url("../fonts/noto-serif-tc.woff2?v=e0cec1fa") format("woff2");
 }
 
 :root {
@@ -188,7 +188,26 @@ html[data-lang="en"] .loc { letter-spacing: 0.04em; }
   .nav-loc { display: flex; align-items: center; min-height: 44px; margin-right: 8px; }
   .loc-phone { display: none; }
 }
-@media (max-width: 599px) { html[data-lang="en"] .brand .zh { display: none; } }  /* English on a phone: the brand is the English name */
+@media (max-width: 599px) { html[data-lang="en"] .brand .zh { display: none; } }
+/* open to work (2026-12-15, the user: a small breathing light, "Available for Projects"; wording chosen: 開放合作中 / Open to
+   work & projects). The one thing here that moves by itself, because the user asked for it (the site keeps no other looping
+   decoration): a green dot whose soft halo breathes, transform and opacity only; still with reduced motion. In the bar from
+   720px (the English label is 188px wide: at 600-719 it pushed the bar past the screen); narrower, the footer carries it, and
+   the home page on a phone puts it on the line under HELLO instead. */
+:root { --live: #7fcf8d; }
+.avail { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--t-cap); font-weight: 600; line-height: 1.6; letter-spacing: 0.18em; white-space: nowrap; }
+html[data-lang="en"] .avail { letter-spacing: 0.04em; }
+.avail-dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
+.avail-dot::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: var(--live); filter: blur(3px); opacity: 0.35; }
+@media (prefers-reduced-motion: no-preference) { .avail-dot::before { animation: breathe 3.2s ease-in-out infinite; } }
+@keyframes breathe { 0%, 100% { opacity: 0.12; transform: scale(0.7); } 50% { opacity: 0.6; transform: scale(1.15); } }
+.avail-bar { display: none; margin-left: 18px; }
+.hero .hero-tag { flex-wrap: wrap; row-gap: 2px; }
+.foot-name > .foot-avail { margin-top: 14px; }
+@media (min-width: 600px) { .hero-tag .avail-phone { display: none; } }
+@media (max-width: 599px) { .home .foot-avail { display: none; } } /* the home page has it under HELLO */
+@media (min-width: 720px) { .avail-bar { display: inline-flex; } .foot-name > .foot-avail { display: none; } }
+  /* English on a phone: the brand is the English name */
 @media (max-width: 359px) {
   html[data-lang="zh"] .brand .en { display: none; }
   .nav-in { gap: 4px; }
@@ -675,6 +694,11 @@ html[data-lang="en"] .row-t { font-weight: 500; }
 .send-note { color: var(--muted); font-size: var(--t-small); }
 .form [data-mode] { display: none; }
 .form[data-mode="google"] [data-mode="google"], .form[data-mode="mail"] [data-mode="mail"] { display: inline; }
+/* until the Google Form is connected the button copies the message instead of opening an email app (2026-12-15, the user:
+   no more jumps to a mail app); after a copy the note says where to paste it */
+.form .copied-note { display: none; color: var(--accent); }
+.form.is-copied .send-note [data-mode="mail"] { display: none; }
+.form.is-copied .copied-note { display: inline; }
 .sent { padding: 24px; border-radius: var(--r); background: var(--bg); }
 .sent p { margin-top: 4px; color: var(--muted); }
 

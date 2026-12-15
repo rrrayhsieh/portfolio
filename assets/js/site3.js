@@ -268,14 +268,14 @@
     btns.forEach(function (b) { b.addEventListener('click', function () { set(b); }); });
   });
 
-  /* ---------- contact: the form fills a Google Form, or an email until one is set ---------- */
+  /* ---------- contact: the form fills a Google Form; until one is set it copies the message (no mail app, 2026-12-15) ---------- */
   var form = document.querySelector('[data-contact]');
   if (form) {
     var cfg = window.FORM_CONFIG && window.FORM_CONFIG.action ? window.FORM_CONFIG : null;
     form.setAttribute('data-mode', cfg ? 'google' : 'mail');
     var errEl = form.querySelector('[data-error]');
     var sentEl = form.querySelector('[data-sent]');
-    var statusEl = form.querySelector('[data-status]'); // read out by screen readers: sending, or opening the email app
+    var statusEl = form.querySelector('[data-status]'); // read out by screen readers: sending, or copied
     var say = function (t) {
       if (!statusEl) return;
       statusEl.textContent = '';
@@ -335,24 +335,41 @@
       zh: '請填好稱呼、Email 和想做什麼。', en: 'Please add your name, your email and what you have in mind.',
       failed: { zh: '沒有送出成功，請改用 Email 聯絡我。', en: 'That didn’t go through. Please email me instead.' },
       sending: { zh: '正在送出', en: 'Sending' },
-      opening: { zh: '正在打開你的郵件軟體，內容已經填好。', en: 'Opening your email app with everything filled in' }
+      copied: { zh: '已複製你填的內容。貼到信裡，寄到 ' + MAIL + '。', en: 'Copied your message. Paste it into an email to ' + MAIL },
+      nocopy: { zh: '沒辦法自動複製，請直接寫信到 ' + MAIL + '。', en: 'Could not copy. Please write to ' + MAIL }
     };
 
-    var asMail = function (x) {
+    // no Google Form yet: copy the whole message, addressed, so it can be pasted into any email. Nothing opens a mail app:
+    // the user wants no jump away from the site (2026-12-15; it used to open the visitor's email app with the message filled in).
+    var asCopy = function (x) {
       var en = lang() === 'en';
+      // the choices as the visitor read them (the values stay Chinese for the Google Form)
+      var shown = function (name) {
+        return Array.prototype.map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (i) {
+          var t = i.parentNode.querySelector('[data-l="' + lang() + '"]');
+          return t ? t.textContent : i.value;
+        }).join(en ? ', ' : '、') || '-';
+      };
       var lines = [
+        (en ? 'To: ' : '寄給：') + MAIL,
+        en ? 'Subject: Project enquiry from ' + x.name : '主旨：專案詢問（' + x.name + '）',
+        '',
         (en ? 'Name: ' : '稱呼：') + x.name,
-        'Email: ' + x.email,
+        (en ? 'Email: ' : 'Email：') + x.email,
         (en ? 'Company: ' : '公司或品牌：') + (x.org || '-'),
-        (en ? 'Project type: ' : '專案類型：') + (x.type.join('、') || '-'),
-        (en ? 'Budget: ' : '預算範圍：') + (x.budget || '-'),
-        (en ? 'Timeline: ' : '希望完成時間：') + (x.when || '-'),
+        (en ? 'Project type: ' : '專案類型：') + shown('type'),
+        (en ? 'Budget: ' : '預算範圍：') + shown('budget'),
+        (en ? 'Timeline: ' : '希望完成時間：') + shown('when'),
         '',
         x.need
       ];
-      var subject = (en ? 'Project enquiry from ' : '專案詢問：') + x.name;
-      say(MSG.opening[lang()]);
-      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+      copyText(lines.join('\n')).then(function () {
+        form.classList.add('is-copied');
+        say(MSG.copied[lang()]);
+      }, function () {
+        errEl.textContent = MSG.nocopy[lang()];
+        errEl.hidden = false;
+      });
     };
 
     var toGoogle = function (x) {
@@ -377,6 +394,7 @@
       var F = cfg.fields || {};
       add(F.name, x.name); add(F.email, x.email); add(F.org, x.org); add(F.need, x.need);
       add(F.budget, x.budget); add(F.when, x.when);
+      add(F.lang, lang() === 'en' ? 'English' : '中文'); // which language to answer in (the choices are sent in Chinese either way)
       x.type.forEach(function (t) { add(F.type, t); });
       document.body.appendChild(post);
       var done = false;
@@ -408,7 +426,7 @@
       }
       errEl.hidden = true;
       var x = values();
-      if (cfg) toGoogle(x); else asMail(x);
+      if (cfg) toGoogle(x); else asCopy(x);
     });
     // a common project below the form ticks its type and brings the form back into view
     document.querySelectorAll('[data-pick]').forEach(function (a) {
