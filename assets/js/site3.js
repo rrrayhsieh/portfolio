@@ -1,4 +1,6 @@
-/* Ray Hsieh portfolio, second design (site2): language, menu, player, work filter, format frames, contact form.
+/* Ray Hsieh portfolio, third design (site3, copied from site2.js 2026-12-10): language, player, work filter, contact form,
+   plus the language toggle in the bar, the home page's silent preview clips and its section rail (from mockup D).
+   Was: second design (site2): language, menu, player, work filter, format frames, contact form.
    Ported from site/assets/js/site.js; the process steps, the opening clip and the looping clips are gone, the format frames are new. */
 (function () {
   'use strict';
@@ -480,5 +482,148 @@
     });
   });
 
+    /* ---------- site3: the bar holds one language button that names the other language ---------- */
+  document.querySelectorAll('[data-lang-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(lang() === 'en' ? 'zh' : 'en', true); });
+  });
+
   setLang(lang(), false);
+})();
+
+/* ---------- home: silent preview clips (mockup D, from the suggestions the user passed on, 2026-12-10) ----------
+   Mouse: a clip plays while the pointer is on it, and loops. Touch: a clip plays once its row reaches the middle of the
+   screen and stops after five seconds (WCAG 2.2.2: anything that starts by itself and moves for longer needs a pause
+   button), then waits on that frame. Nothing plays with reduced motion or Save-Data; the poster frame stays. */
+(function () {
+  'use strict';
+  var vids = Array.prototype.slice.call(document.querySelectorAll('video.pv'));
+  if (!vids.length || !('IntersectionObserver' in window)) return;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  if (still) return;
+  function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    vids.forEach(function (v) {
+      var box = v.closest('a') || v;
+      box.addEventListener('pointerenter', function () { play(v); });
+      box.addEventListener('pointerleave', function () { v.pause(); });
+    });
+    return;
+  }
+  var LIMIT = 4.9;
+  vids.forEach(function (v) {
+    v.loop = false;
+    v.addEventListener('timeupdate', function () { if (v.currentTime >= LIMIT) { v.pause(); v.dataset.done = '1'; } });
+  });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { if (!v.dataset.done) play(v); } else { v.pause(); }
+    });
+  }, { rootMargin: '-35% 0px -35% 0px' });
+  vids.forEach(function (v) { io.observe(v); });
+})();
+
+/* ---------- home, case 02: five course trailers in one frame (使用者 2026-12-11) ----------
+   The frame plays the latte trailer to start with. The pointer on a thumbnail (or a tap, or Enter) puts that trailer in
+   the frame and plays it; it stays there when the pointer leaves. It loops while the frame is on screen, with a pause
+   button (WCAG 2.2.2); once paused it stays paused until a trailer is chosen. With reduced motion or Save-Data nothing
+   plays: the pictures still swap. The frame opens the whole trailer in the player (the shared click handler above). */
+(function () {
+  'use strict';
+  var box = document.querySelector('[data-trailers]');
+  if (!box) return;
+  var big = box.querySelector('.tr-big');
+  var pauseBtn = box.querySelector('.tr-pause');
+  var btns = Array.prototype.slice.call(box.querySelectorAll('.tr-t'));
+  var caps = Array.prototype.slice.call(box.querySelectorAll('.tr-cap'));
+  var vids = {};
+  Array.prototype.forEach.call(box.querySelectorAll('video[data-tr]'), function (v) { vids[v.getAttribute('data-tr')] = v; });
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+  var hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var cur = (btns.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || btns[0]).getAttribute('data-tr');
+  var onScreen = false, held = false, warmed = false;
+
+  function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  // pause() on a clip that has not loaded yet starts loading it (HTML spec): only pause what plays
+  function stop(v) { if (!v.paused) v.pause(); }
+  function showState() {
+    if (pauseBtn) pauseBtn.classList.toggle('is-paused', vids[cur].paused);
+  }
+  function sync() {
+    Object.keys(vids).forEach(function (k) { if (k !== cur) stop(vids[k]); });
+    if (still) return;
+    if (onScreen && !held) play(vids[cur]); else stop(vids[cur]);
+  }
+  // the other four start loading once someone reaches for the thumbnails, so the swap is quick
+  function warm() {
+    if (warmed || still) return;
+    warmed = true;
+    Object.keys(vids).forEach(function (k) { vids[k].preload = 'auto'; });
+  }
+  function choose(k) {
+    if (!vids[k]) return;
+    held = false; // choosing a trailer is asking to see it
+    if (k === cur) { sync(); return; }
+    cur = k;
+    Object.keys(vids).forEach(function (x) { vids[x].classList.toggle('on', x === k); });
+    caps.forEach(function (c) { c.hidden = c.getAttribute('data-tr') !== k; });
+    var chosen;
+    btns.forEach(function (b) {
+      var on = b.getAttribute('data-tr') === k;
+      b.setAttribute('aria-pressed', String(on));
+      if (on) chosen = b;
+    });
+    var href = chosen.getAttribute('data-href');
+    big.setAttribute('href', href);
+    big.setAttribute('data-work', chosen.getAttribute('data-work'));
+    big.setAttribute('data-n', chosen.getAttribute('data-n'));
+    if (/^https?:/.test(href)) { big.target = '_blank'; big.rel = 'noopener'; } else { big.removeAttribute('target'); big.removeAttribute('rel'); }
+    big.setAttribute('aria-labelledby', 'tr-play tr-' + k + '-t');
+    if (vids[k].readyState) { try { vids[k].currentTime = 0; } catch (e) {} }
+    sync();
+    showState();
+  }
+
+  btns.forEach(function (b) {
+    var k = b.getAttribute('data-tr');
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && hover.matches) { warm(); choose(k); } });
+    b.addEventListener('click', function () { warm(); choose(k); });
+  });
+  box.querySelector('.tr-list').addEventListener('focusin', warm);
+
+  Object.keys(vids).forEach(function (k) {
+    vids[k].addEventListener('play', function () { if (k === cur) showState(); });
+    vids[k].addEventListener('pause', function () { if (k === cur) showState(); });
+  });
+
+  if (still || !('IntersectionObserver' in window)) return;
+  pauseBtn.hidden = false;
+  pauseBtn.addEventListener('click', function () {
+    held = !vids[cur].paused;
+    sync();
+    showState();
+  });
+  new IntersectionObserver(function (es) {
+    es.forEach(function (e) { onScreen = e.isIntersecting && e.intersectionRatio >= 0.5; });
+    sync();
+    showState();
+  }, { threshold: 0.5 }).observe(big);
+})();
+
+/* ---------- home: the rail at the right (1280px and wider) marks the part in the middle of the screen ---------- */
+(function () {
+  'use strict';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.removeAttribute('aria-current'); });
+      var a = byId[e.target.id];
+      if (a) a.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
 })();

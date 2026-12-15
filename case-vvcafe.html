@@ -8,9 +8,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="案例：VVcafe 頻道｜謝岱霖 Ray Hsieh">
 <meta property="og:description" content="我一個人做幕後，把 VVcafe 的 YouTube 頻道從零做到 9 萬多訂閱：當時的問題、做法與結果。">
-<meta property="og:image" content="https://rrrayhsieh.github.io/portfolio/assets/og.jpg?v=0e33a7b4">
+<meta property="og:image" content="https://rrrayhsieh.github.io/portfolio/assets/og.jpg?v=b5b394cd">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#dfdedb">
+<meta name="theme-color" content="#14110e">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -19,40 +20,33 @@
     var d = document.documentElement;
     d.classList.add('js');
     try {
-      var q = new URLSearchParams(location.search).get('lang');
-      var l = q || localStorage.getItem('lang');
+      var s = new URLSearchParams(location.search);
+      var l = s.get('lang') || localStorage.getItem('lang');
       if (l === 'en') { d.setAttribute('data-lang', 'en'); d.lang = 'en'; }
+      // the AI note under the opening photo is designed but hidden until the user decides; ?ai=1 shows it
+      if (s.has('ai')) d.classList.add('show-ai');
     } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="assets/fonts/noto-sans-tc.woff2?v=c41a8c42" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&amp;display=swap">
-<link rel="stylesheet" href="assets/css/site2.css?v=e4958271">
+<link rel="preload" href="assets/fonts/noto-sans-tc.woff2?v=1ba7a1f1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/noto-serif-tc.woff2?v=0a18dc2e" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&amp;family=Newsreader:opsz,wght@6..72,400..600&amp;display=swap">
+<link rel="stylesheet" href="assets/css/site3.css?v=25d7f904">
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="zh">跳到內容</span><span data-l="en">Skip to content</span></a>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="index.html"><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/></svg><span lang="zh-Hant">謝岱霖</span><span class="en">Ray Hsieh</span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="選單" data-aria-en="Menu" data-menu>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" d="M4 8h16"/><path class="m2" d="M4 16h16"/></svg>
-    </button>
-    <div class="nav-menu" id="menu">
-      <nav class="nav-links" aria-label="主選單" data-aria-en="Main">
-        <a href="work.html" aria-current="page"><span data-l="zh">作品</span><span data-l="en">Work</span></a>
-        <a href="about.html"><span data-l="zh">關於</span><span data-l="en">About</span></a>
-        <a href="contact.html"><span data-l="zh">聯絡</span><span data-l="en">Contact</span></a>
-      </nav>
-      <div class="nav-tools">
-        <div class="lang" role="group" aria-label="語言" data-aria-en="Language">
-          <button type="button" data-set-lang="zh" aria-pressed="true" lang="zh-Hant">中文</button>
-          <button type="button" data-set-lang="en" aria-pressed="false" lang="en">EN</button>
-        </div>
-        <a class="btn btn-sm" href="assets/cv/Ray_Hsieh_CV_zh.pdf" download data-href-en="assets/cv/Ray_Hsieh_CV_en.pdf"><span data-l="zh">下載履歷</span><span data-l="en">CV</span><svg class="i dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
-      </div>
-    </div>
+    <a class="brand" href="index.html"><span class="zh" lang="zh-Hant">謝岱霖</span><span class="en" lang="en">Ray Hsieh</span></a>
+    <nav class="nav-links" aria-label="主選單" data-aria-en="Main">
+      <a href="work.html" aria-current="page"><span data-l="zh">作品</span><span data-l="en">Work</span></a>
+      <a href="about.html"><span data-l="zh">關於</span><span data-l="en">About</span></a>
+      <a href="contact.html"><span data-l="zh">聯絡</span><span data-l="en">Contact</span></a>
+    </nav>
+    <button class="lang-t" type="button" data-lang-toggle aria-label="切換成英文" data-aria-en="Switch to Chinese"><span data-l="zh"><span lang="en">EN</span></span><span data-l="en"><span lang="zh-Hant">中文</span></span></button>
+    <a class="btn btn-sm nav-cv" href="assets/cv/Ray_Hsieh_CV_zh.pdf" download data-href-en="assets/cv/Ray_Hsieh_CV_en.pdf"><span data-l="zh">下載履歷</span><span data-l="en">CV</span><svg class="i dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
   </div>
 </header>
 
@@ -73,9 +67,9 @@
 <section class="sec flush" aria-labelledby="problem-h">
   <div class="wrap grid split"><h2 class="h2" id="problem-h"><span data-l="zh">當時的問題</span><span data-l="en">The problem</span></h2><ol class="points" role="list">
       <li><span data-l="zh">電商需要流量。</span><span data-l="en">The online store needed traffic</span></li>
-      <li><span data-l="zh">咖啡器材要先教會人怎麼用，才賣得動。</span><span data-l="en">Coffee gear only sells once people know how to use it</span></li>
+      <li><span data-l="zh">咖啡器材要先教會人怎麼用，才<span class="nowrap">賣得動。</span></span><span data-l="en">Coffee gear only sells once people know how to use it</span></li>
       <li><span data-l="zh">品牌沒什麼人認識，創辦人也還沒有<span class="nowrap">知名度。</span></span><span data-l="en">Few people knew the brand, or its founder</span></li>
-      <li><span data-l="zh">頻道 2016 年就開了，但還沒有在經營。</span><span data-l="en">The channel had been there since 2016, with nothing on it yet</span></li>
+      <li><span data-l="zh">頻道 2016 年就開了，但還沒有<span class="nowrap">在經營。</span></span><span data-l="en">The channel had been there since 2016, with nothing on it yet</span></li>
     </ol></div>
 </section>
 
@@ -88,39 +82,37 @@
       <li><span data-l="zh">2023/09 我離職時，頻道有 9 萬多訂閱。之後我繼續接案替頻道做影片，2026/11 是 <span class="nowrap">10.6 萬。</span></span><span data-l="en">When I left in 09/2023 the channel had over 90,000 subscribers. I have kept making its videos as a freelancer since, and it stands at 106,000 in 11/2026.</span></li>
       <li><span data-l="zh">熱門前 10 名都是<span class="nowrap">「咖啡沖煮攻略」</span>，每支 20～49 萬次觀看。沖煮是大家都想知道<span class="nowrap">的知識。</span></span><span data-l="en">All ten of the most-watched videos are brewing guides, at 200,000 to 490,000 views each. Brewing is what everyone wants to know.</span></li>
       <li><span data-l="zh">蝦皮流量跟我入職前比，+15%。</span><span data-l="en">Shopee traffic rose 15% against before I joined</span></li>
-      <li><span data-l="zh">手沖咖啡學（PressPlay）的學員很多是從頻道來的，課程營收 NT$200 萬+。</span><span data-l="en">Many students of the pour-over course on PressPlay came from the channel, and the course earned over NT$2M</span></li>
+      <li><span data-l="zh">手沖咖啡學（PressPlay）的學員很多是從頻道來的，課程營收 <span class="nowrap">NT$200 萬+。</span></span><span data-l="en">Many students of the pour-over course on PressPlay came from the channel, and the course earned over NT$2M</span></li>
     </ol></div>
 </section>
 
 <section class="sec flush" aria-labelledby="vid-h">
   <div class="wrap">
-    <div class="sec-head stack"><h2 class="h2" id="vid-h"><span data-l="zh">三支代表影片</span><span data-l="en">Three of the videos</span></h2><p class="lead"><span data-l="zh">頻道最多人看的三支，點開就能看</span><span data-l="en">The three most-watched, ready to play</span></p></div>
+    <div class="sec-head stack"><h2 class="h2" id="vid-h"><span data-l="zh">三支代表影片</span><span data-l="en">Three of the videos</span></h2><p class="lead"><span data-l="zh">頻道最多人看的三支，<span class="nowrap">點開就能看</span></span><span data-l="en">The three most-watched, ready to play</span></p></div>
     <ul class="thumbs case-videos" role="list"><li><a class="frame" href="https://www.youtube.com/watch?v=hA8gF4oqg1s" data-work="vv-flood" data-n="0" data-start="0" rel="noopener" target="_blank" aria-labelledby="cv0-t cv0-d"><img src="assets/img/vv-flood-3-s.webp" srcset="assets/img/vv-flood-3-320.webp 320w, assets/img/vv-flood-3-s.webp 640w" sizes="(max-width: 559px) 92vw, 31vw" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="dur" id="cv0-d"><span class="vh"><span data-l="zh">片長 </span><span data-l="en">Length </span></span>11:14</span></a><p><span id="cv0-t"><span data-l="zh">淹水救星：悶蒸之後把水道打通</span><span data-l="en">When the brew floods: open it up after the bloom</span></span><b><span data-l="zh">49.4 萬次觀看</span><span data-l="en">494k views</span></b></p></li><li><a class="frame" href="https://www.youtube.com/watch?v=RjA1AOIiHQU" data-work="vv-bloom" data-n="0" data-start="0" rel="noopener" target="_blank" aria-labelledby="cv1-t cv1-d"><img src="assets/img/vv-bloom-0-s.webp" srcset="assets/img/vv-bloom-0-320.webp 320w, assets/img/vv-bloom-0-s.webp 640w" sizes="(max-width: 559px) 92vw, 31vw" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="dur" id="cv1-d"><span class="vh"><span data-l="zh">片長 </span><span data-l="en">Length </span></span>10:15</span></a><p><span id="cv1-t"><span data-l="zh">悶蒸的對 vs 悶蒸的錯</span><span data-l="en">Blooming, right and wrong</span></span><b><span data-l="zh">44.9 萬次觀看</span><span data-l="en">449k views</span></b></p></li><li><a class="frame" href="https://www.youtube.com/watch?v=3LHhqrKObF4" data-work="vv-coldbrew" data-n="0" data-start="0" rel="noopener" target="_blank" aria-labelledby="cv2-t cv2-d"><img src="assets/img/vv-coldbrew-2-s.webp" srcset="assets/img/vv-coldbrew-2-320.webp 320w, assets/img/vv-coldbrew-2-s.webp 640w" sizes="(max-width: 559px) 92vw, 31vw" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="dur" id="cv2-d"><span class="vh"><span data-l="zh">片長 </span><span data-l="en">Length </span></span>11:38</span></a><p><span id="cv2-t"><span data-l="zh">省省喝滿一週的冷泡咖啡</span><span data-l="en">A week of cold brew, on a budget</span></span><b><span data-l="zh">44.9 萬次觀看</span><span data-l="en">449k views</span></b></p></li></ul>
     <div class="btns"><a class="btn" href="https://www.youtube.com/@VVcafeby" rel="noopener" target="_blank"><span data-l="zh">看頻道</span><span data-l="en">See the channel</span><svg class="i out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
   </div>
 </section>
 
-<section class="close" aria-labelledby="close-h">
+<section class="close band" aria-labelledby="close-h">
   <div class="wrap">
+    <p class="kicker"><span class="line" aria-hidden="true"></span><span data-l="zh">聯絡</span><span data-l="en">Contact</span></p>
     <h2 class="close-h" id="close-h"><span data-l="zh">期待和你合作</span><span data-l="en">I’d like to work with you</span></h2>
-    <div class="grid close-row">
-      <p><span data-l="zh">歡迎寄信或在 LinkedIn 找我；也接品牌影片、線上課程和<span class="nowrap">短影音</span>的案子。</span><span data-l="en">Email me or find me on LinkedIn. I also take on brand films, online courses and shorts.</span></p>
-      <div class="btns"><button class="btn btn-primary copy-btn" type="button" data-copy="rrrayhsieh@gmail.com"><span class="copy-idle"><span data-l="zh">複製 Email</span><span data-l="en">Copy email</span><svg class="i copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M15 5.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h.5"/></svg></span><span class="copy-done"><span data-l="zh">已複製</span><span data-l="en">Copied</span><svg class="i check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><a class="btn" href="assets/cv/Ray_Hsieh_CV_zh.pdf" download data-href-en="assets/cv/Ray_Hsieh_CV_en.pdf"><span data-l="zh">下載履歷</span><span data-l="en">Download CV</span><svg class="i dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a><a class="btn" href="https://www.linkedin.com/in/tailinhsieh" rel="noopener" target="_blank">LinkedIn<svg class="i out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-    </div>
+    <p class="close-p"><span data-l="zh">也接品牌影片、線上課程和<span class="nowrap">短影音</span>的案子。</span><span data-l="en">I also take on brand films, online courses and shorts.</span></p>
     <p class="close-mail">rrrayhsieh@gmail.com</p>
+    <div class="btns"><button class="btn btn-primary copy-btn" type="button" data-copy="rrrayhsieh@gmail.com"><span class="copy-idle"><span data-l="zh">複製 Email</span><span data-l="en">Copy email</span><svg class="i copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M15 5.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h.5"/></svg></span><span class="copy-done"><span data-l="zh">已複製</span><span data-l="en">Copied</span><svg class="i check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><a class="btn btn-text" href="assets/cv/Ray_Hsieh_CV_zh.pdf" download data-href-en="assets/cv/Ray_Hsieh_CV_en.pdf"><span data-l="zh">下載履歷</span><span data-l="en">Download CV</span><svg class="i dl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a><a class="btn btn-text" href="https://www.linkedin.com/in/tailinhsieh" rel="noopener" target="_blank">LinkedIn<svg class="i out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
     <p class="vh" role="status" data-copy-status></p>
-    <p class="close-side"><span data-l="zh">也接案：</span><span data-l="en">Taking on a project? </span><a class="link" href="contact.html#form"><span data-l="zh">填接案表單</span><span data-l="en">Use the project form</span></a></p>
   </div>
 </section>
 
 </main>
 <footer class="foot">
   <div class="wrap grid foot-in">
-    <div class="foot-name"><b><svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/></svg><span lang="zh-Hant">謝岱霖</span> Ray Hsieh</b><p><span data-l="zh">台北的品牌行銷人<br>行銷素材、品牌頻道、<span class="nowrap"><span class="nowrap">短影音</span></span></span><span data-l="en">A brand marketer in Taipei: marketing content, brand channels, short-form video.</span></p></div>
+    <div class="foot-name"><b><span lang="zh-Hant">謝岱霖</span> Ray Hsieh</b><p><span data-l="zh">台北的品牌行銷人<br>行銷素材、品牌頻道、<span class="nowrap"><span class="nowrap">短影音</span></span></span><span data-l="en">A brand marketer in Taipei: marketing content, brand channels, short-form video.</span></p></div>
     <div class="foot-col"><p class="foot-h"><span data-l="zh">網站</span><span data-l="en">Site</span></p><ul role="list"><li><a href="work.html"><span data-l="zh">作品</span><span data-l="en">Work</span></a></li><li><a href="about.html"><span data-l="zh">關於</span><span data-l="en">About</span></a></li><li><a href="contact.html"><span data-l="zh">聯絡</span><span data-l="en">Contact</span></a></li></ul></div>
     <div class="foot-col"><p class="foot-h"><span data-l="zh">聯絡</span><span data-l="en">Contact</span></p><ul role="list"><li><button class="copy-btn foot-copy" type="button" data-copy="rrrayhsieh@gmail.com"><span class="copy-idle"><span data-l="zh">複製 Email</span><span data-l="en">Copy email</span></span><span class="copy-done"><span data-l="zh">已複製</span><span data-l="en">Copied</span><svg class="i check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></li><li><a href="https://www.linkedin.com/in/tailinhsieh" rel="noopener" target="_blank">LinkedIn</a></li><li><a href="assets/cv/Ray_Hsieh_CV_zh.pdf" download data-href-en="assets/cv/Ray_Hsieh_CV_en.pdf"><span data-l="zh">履歷 PDF</span><span data-l="en">CV (PDF)</span></a></li></ul></div>
     <p class="vh" role="status" data-copy-status></p>
-    <p class="legal"><span data-l="zh">© 2026 謝岱霖。作品版權屬於各品牌與客戶。</span><span data-l="en">© 2026 Tai Lin (Ray) Hsieh. The works belong to their brands and clients.</span><span data-l="zh"></span><span data-l="en"> </span><span data-l="zh">10.6 萬訂閱和各支觀看數讀自 YouTube 公開頁面（2026/11/25）；離職時的訂閱數是約略的數字。</span><span data-l="en">The 106k subscribers and the view counts were read from public YouTube pages on 25 November 2026; the count when I left is approximate.</span></p>
+    <p class="legal"><span data-l="zh">© 2026 謝岱霖。作品版權屬於各品牌<span class="nowrap">與客戶。</span></span><span data-l="en">© 2026 Tai Lin (Ray) Hsieh. The works belong to their brands and clients.</span><span data-l="zh"></span><span data-l="en"> </span><span data-l="zh">10.6 萬訂閱和各支觀看數讀自 YouTube 公開頁面（2026/11/25）；離職時的訂閱數是約略<span class="nowrap">的數字。</span></span><span data-l="en">The 106k subscribers and the view counts were read from public YouTube pages on 25 November 2026; the count when I left is approximate.</span></p>
   </div>
 </footer>
 <dialog class="player" id="player" aria-labelledby="player-title">
@@ -135,7 +127,7 @@
     </div>
   </div>
 </dialog>
-<script src="assets/js/works.js?v=e0346ecb" defer></script>
-<script src="assets/js/site2.js?v=5e3a25dd" defer></script>
+<script src="assets/js/works.js?v=871c8172" defer></script>
+<script src="assets/js/site3.js?v=4ad7f010" defer></script>
 </body>
 </html>
