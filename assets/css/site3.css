@@ -74,7 +74,13 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   line-break: strict; overflow-wrap: break-word; text-autospace: normal; text-spacing-trim: space-all;
 }
-html[data-lang="zh"] body { letter-spacing: 0.03em; }
+/* zh text is tracked open by 3% of its own size (2026-12-15). It was 0.03em on body: an em there computes to 0.51px and every
+   element inherits that length, so 40px numbers and 14px notes got the same 0.51px. A percentage inherits as a percentage;
+   a browser without percentage letter-spacing keeps the 0.03em line, which is how the site looked before. */
+html[data-lang="zh"] body { letter-spacing: 0.03em; letter-spacing: 3%; }
+/* figures: proportional in text and display (Newsreader's default is tabular, which leaves a wide gap around every 1:
+   "1 1 門", "1 0 萬+"). Columns that must line up (years, durations, counts) ask for tabular-nums themselves. */
+body { font-variant-numeric: proportional-nums; }
 html[data-lang="en"] body { line-height: 1.65; text-wrap: pretty; }
 h1, h2, h3, h4, p, dl, dd, ol, ul, figure, fieldset, legend { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
@@ -97,6 +103,7 @@ html[data-lang="en"] [data-l="zh"] { display: none !important; }
 .skip { position: absolute; left: var(--gut); top: 10px; z-index: 60; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r); background: var(--ink); color: var(--bg); font-weight: 600; }
 .skip:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nowrap { white-space: nowrap; }
+.oa { margin-inline-start: var(--oa); } /* one word whose first glyph starts far inside its box (自 0.19em, 台 0.09em): build_site3.py sets --oa (2026-12-15) */
 .ph { display: inline-block; }     /* a phrase that stays whole; lines break between phrases (mockup D) */
 .wrap { width: min(100% - 2 * var(--gut), 1440px); margin-inline: auto; }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
@@ -112,6 +119,11 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: rou
 html[data-lang="en"] :is(.h1, .h2, .h3, .case-h, .close-h, .sec-h) { font-weight: 500; letter-spacing: -0.01em; line-height: 1.12; }
 html[data-lang="en"] .h3 { line-height: 1.3; }
 .lead { font-size: var(--t-lead); line-height: 1.7; }
+/* optical left edge (2026-12-15, the user: everything on the column's left line). A glyph's ink starts a little inside its
+   box: Newsreader and Noto Serif TC at 500-600 by about 0.03em, the lead's sans by about 0.045em. Under 20px that is less
+   than a pixel; at 40-120px it is 1-4px, enough to show against a button or a picture edge, so big type is pulled back by it. */
+.h1, .h2, .h3, .case-h, .close-h, .sec-h { margin-inline-start: -0.03em; }
+.lead { margin-inline-start: -0.045em; }
 html[data-lang="en"] .lead { line-height: 1.5; }
 .muted { color: var(--muted); }
 .cap { font-size: var(--t-cap); line-height: 1.6; color: var(--muted); letter-spacing: 0.04em; }
@@ -120,7 +132,7 @@ html[data-lang="en"] .cap { letter-spacing: 0.01em; }
 
 /* the template's kicker: a short gold rule, then the kind in spaced gold letters */
 .kicker { display: flex; align-items: center; gap: 14px; font-size: var(--t-cap); line-height: 1.6; font-weight: 600; letter-spacing: 0.18em; color: var(--accent); }
-html[data-lang="en"] .kicker { letter-spacing: 0.08em; }
+html[data-lang="en"] .kicker { letter-spacing: 0.04em; } /* mixed case: 0.08em was loose (2026-12-15); the Chinese 0.18em stays */
 .kicker .line { flex: none; width: 48px; height: 1px; background: var(--accent); }
 @media (min-width: 900px) { .kicker .line { width: 72px; } }
 
@@ -165,6 +177,17 @@ html[data-lang="en"] .golink { letter-spacing: 0.01em; }
 .lang-t { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 600; transition: color 150ms ease, transform 120ms var(--ease); }
 .nav-cv { display: none; }
 @media (hover: hover) and (pointer: fine) { .nav-links a:hover, .lang-t:hover, .brand:hover { color: var(--accent); } }
+/* the place (2026-12-15, the user's markup): 台北 with a map pin, gold like the kicker it came from. Every page's bar has it
+   beside 作品 from 600px; a phone bar has no room (brand, three links, the language), so on the home page it leads the
+   line under HELLO instead, and the other pages go without it on a phone. Not a link: a <p> outside the nav. */
+.loc { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: var(--t-cap); font-weight: 600; line-height: 1.6; letter-spacing: 0.18em; white-space: nowrap; }
+html[data-lang="en"] .loc { letter-spacing: 0.04em; }
+.loc .pin { flex: none; width: 14px; height: 14px; fill: currentColor; }
+.nav-loc { display: none; margin: 0; }
+@media (min-width: 600px) {
+  .nav-loc { display: flex; align-items: center; min-height: 44px; margin-right: 8px; }
+  .loc-phone { display: none; }
+}
 @media (max-width: 599px) { html[data-lang="en"] .brand .zh { display: none; } }  /* English on a phone: the brand is the English name */
 @media (max-width: 359px) {
   html[data-lang="zh"] .brand .en { display: none; }
@@ -194,16 +217,22 @@ html[data-lang="en"] .golink { letter-spacing: 0.01em; }
   background: linear-gradient(180deg, rgba(20, 17, 14, 0.62) 0%, rgba(20, 17, 14, 0) 18%, rgba(20, 17, 14, 0) 46%, rgba(20, 17, 14, 0.82) 80%, var(--bg) 100%); }
 .hero-in { padding-top: calc(var(--ph) - 132px); }
 .hero .h1 { margin-top: var(--s-near); }
+.hero .hero-tag { margin-top: 14px; } /* the line under HELLO (2026-12-15; it was the kicker above it, with a gold rule) */
 html[data-lang="en"] .hero .h1 { font-size: clamp(30px, 8.4vw, 42px); }
 /* a one-word headline (HELLO, 2026-12-11): set larger than the two-line sentence, both languages, every width */
-html[data-lang] .hero .h1.h1-solo { font-size: clamp(60px, 20vw, 120px); line-height: 1.05; }
+html[data-lang] .hero .h1.h1-solo { font-size: clamp(60px, 20vw, 120px); line-height: 1.05; font-weight: 600; letter-spacing: 0.01em; margin-inline-start: -0.065em; }
+/* HELLO is the same word in both languages, so the same weight and tracking (it was 600/+0.01em in Chinese, 500/-0.01em in
+   English, and changed when the language did; the user chose 600 for both, 2026-12-15; capitals want a little air). H's left serif is 0.083em long: the tip on the line leaves the stem
+   10px in at 120px, the stem on the line pushes the serif 10px out. The user: the serif may cross the line a little;
+   -0.065em puts about half of it over (tip -4px, stem +5px at 120px). */
 .hero .lead { margin-top: var(--s-near); max-width: 26em; }
 .hero .btns { margin-top: var(--s-group); }
 .scroll-cue { display: none; }
 .hero-foot { margin-top: 72px; row-gap: var(--s-group); }
 .facts { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
 .facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-block: 16px; border-bottom: 1px solid var(--line); }
-.facts dd, .impact dd, .figures dd { font-family: var(--serif); font-size: var(--t-num); font-weight: 500; line-height: 1.1; white-space: nowrap; }
+.facts dd, .impact dd, .figures dd { font-family: var(--serif); font-size: var(--t-num); font-weight: 500; line-height: 1.1; white-space: nowrap;
+  font-variant-numeric: lining-nums proportional-nums; letter-spacing: 0; } /* figures are not Chinese text: no 3% (2026-12-15). Proportional 1 and 4 ink from the box edge, so no pull; a leading + is pulled by the build (.oa) */
 .facts dd small, .figures dd small { margin-left: 3px; font-size: 0.5em; color: var(--accent); }
 .facts dt { margin-top: 6px; }
 .proof { grid-column: 1 / -1; }
@@ -227,10 +256,12 @@ html[data-lang] .hero .h1.h1-solo { font-size: clamp(60px, 20vw, 120px); line-he
       linear-gradient(180deg, rgba(20, 17, 14, 0.55) 0%, rgba(20, 17, 14, 0) 22%, rgba(20, 17, 14, 0) 58%, rgba(20, 17, 14, 0.9) 88%, var(--bg) 100%);
   }
   .hero-in { padding-top: clamp(148px, 21svh, 220px); }
+  .hero .hero-tag { margin-top: -6px; } /* HELLO at 120px leaves deep room under its baseline: pull the line up so it reads as HELLO's, not the paragraph's */
   .hero-in > :not(.h1) { max-width: 40rem; }
   .hero .lead { max-width: 26em; }
   html[data-lang="en"] .hero .h1 { font-size: var(--t-h1); }
   .scroll-cue { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--s-group); padding-block: 8px; font-size: var(--t-cap); letter-spacing: 0.12em; }
+  html[data-lang="en"] .scroll-cue { letter-spacing: 0.04em; } /* "Scroll" had the Chinese 0.12em (2026-12-15) */
   .scroll-cue svg.i { width: 16px; height: 16px; color: var(--accent); }
   .hero-foot { margin-top: auto; padding-top: var(--s-group); padding-bottom: 40px; align-items: end; }
   .facts { grid-column: 1 / 9; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); border-top: 0; }
@@ -260,7 +291,7 @@ html[data-lang] .hero .h1.h1-solo { font-size: clamp(60px, 20vw, 120px); line-he
 .case { row-gap: var(--s-group); }
 .case + .case { margin-top: var(--s-sec); }
 .case-text { grid-column: 1 / -1; position: relative; isolation: isolate; padding-top: 56px; }
-.ghost { position: absolute; z-index: -1; top: 0; left: -4px; font-family: var(--serif); font-size: 112px; font-weight: 600; line-height: 0.8; letter-spacing: -0.02em; color: rgba(241, 235, 225, 0.08); user-select: none; }
+.ghost { position: absolute; z-index: -1; top: 0; left: -4px; font-family: var(--serif); font-size: 112px; font-weight: 600; line-height: 0.8; letter-spacing: -0.02em; font-variant-numeric: lining-nums proportional-nums; color: rgba(241, 235, 225, 0.08); user-select: none; }
 .case-h { margin-top: var(--s-near); font-size: var(--t-h2); line-height: 1.3; }
 .standfirst { margin-top: var(--s-near); max-width: 26em; }
 .credits { margin-top: var(--s-group); border-top: 1px solid var(--line); }
